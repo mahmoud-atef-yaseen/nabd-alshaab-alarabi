@@ -92,7 +92,19 @@
   function renderArticle(st) {
     var body = (st.body && st.body.length) ? st.body.slice() : (st.dek ? [st.dek] : []);
     if (st.dek && body.length === 1 && body[0].trim() === st.dek.trim()) body = [];
-    var paras = body.map(function (p) { return '<p class="mt-4 text-lg leading-relaxed">' + esc(p) + '</p>'; }).join('');
+    var inlineImgs = st.inline || [];
+    var paras = '';
+    body.forEach(function (p, i) {
+      paras += '<p class="mt-4 text-lg leading-relaxed">' + esc(p) + '</p>';
+      inlineImgs.forEach(function (im) {
+        if (Number(im.after) === i + 1) {
+          paras += '<figure class="mt-6 overflow-hidden rounded-[var(--radius)] border" style="border-color:var(--border)">' +
+            '<img alt="' + esc(im.caption || '') + '" class="w-full" src="' + esc(im.src) + '">' +
+            (im.caption ? '<figcaption class="bg-[var(--surface-alt)] px-4 py-2 text-xs text-[var(--dim)]">' + esc(im.caption) + '</figcaption>' : '') +
+            '</figure>';
+        }
+      });
+    });
     return '<article class="mt-8 overflow-hidden rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)]">' +
       (st.image ? '<img alt="' + esc(st.title) + '" class="aspect-[16/9] w-full object-cover" src="' + esc(st.image) + '">' +
         '<p class="bg-[var(--surface-alt)] px-5 py-2 text-xs text-[var(--dim)]">' + esc(caption(st)) + '</p>' : '') +
