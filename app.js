@@ -19,7 +19,7 @@
     });
   }
   function color(section) { return COLORS[section] || '#10233f'; }
-  function caption(st) { return st.credit ? st.credit : ('صورة توضيحية — ' + SITE); }
+  function caption(st) { return st.credit ? st.credit : 'صورة توضيحية'; }
   function sourcesLine(st) { return (st.sources && st.sources.length) ? '• المصادر: ' + st.sources.join('، ') : ''; }
 
   function chipsHTML(st) {
@@ -52,7 +52,7 @@
     return '<article class="flex flex-col overflow-hidden rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)]">' +
       '<button type="button" aria-label="فتح خبر: ' + esc(st.title) + '" data-open="' + esc(st.id) + '" class="relative block text-start">' +
         '<img alt="' + esc(st.title) + '" class="aspect-[16/9] w-full object-cover" loading="lazy" src="' + esc(st.image) + '">' +
-        '<span class="absolute bottom-2 start-2 rounded bg-black/60 px-2 py-0.5 text-xs text-white">' + esc(caption(st)) + '</span>' +
+        '<span class="absolute bottom-2 start-2 rounded bg-black/60 px-1.5 py-0.5 text-[10px] text-white/90">' + esc(caption(st)) + '</span>' +
       '</button>' +
       '<div class="flex flex-1 flex-col p-4">' +
         chipsHTML(st) +
@@ -100,7 +100,7 @@
         if (Number(im.after) === i + 1) {
           paras += '<figure class="mt-6 overflow-hidden rounded-[var(--radius)] border" style="border-color:var(--border)">' +
             '<img alt="' + esc(im.caption || '') + '" class="w-full" src="' + esc(im.src) + '">' +
-            (im.caption || im.credit ? '<figcaption class="bg-[var(--surface-alt)] px-4 py-2 text-xs text-[var(--dim)]">' + esc(im.caption || '') +
+            (im.caption || im.credit ? '<figcaption class="bg-[var(--surface-alt)] px-4 py-1.5 text-[10px] leading-tight text-[var(--dim)] opacity-80">' + esc(im.caption || '') +
               (im.credit ? '<span class="block pt-1">' + esc(im.credit) + '</span>' : '') + '</figcaption>' : '') +
             '</figure>';
         }
@@ -108,7 +108,7 @@
     });
     return '<article class="mt-8 overflow-hidden rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)]">' +
       (st.image ? '<img alt="' + esc(st.title) + '" class="aspect-[16/9] w-full object-cover" src="' + esc(st.image) + '">' +
-        '<p class="bg-[var(--surface-alt)] px-5 py-2 text-xs text-[var(--dim)]">' + esc(caption(st)) + '</p>' : '') +
+        '<p class="bg-[var(--surface-alt)] px-5 py-1.5 text-[10px] leading-tight text-[var(--dim)] opacity-80">' + esc(caption(st)) + '</p>' : '') +
       '<div class="p-5 sm:p-8">' +
         chipsHTML(st) +
         '<h1 id="article-title" class="font-headline mt-3 text-3xl font-bold leading-snug sm:text-4xl">' + esc(st.title) + '</h1>' +
@@ -396,8 +396,8 @@
   function renderVideoPage() {
     var cards = VIDEO_ITEMS.map(function (v) {
       return '<article class="overflow-hidden rounded-[var(--radius)] border border-[#e8c766] bg-[#0f1e38] text-white">' +
-        '<button type="button" aria-label="تشغيل فيديو: ' + esc(v.title) + '" class="group relative block w-full text-start">' +
-          '<img alt="" class="aspect-video w-full bg-white object-contain px-8" src="tv-logo-sgsgynma.webp">' +
+        '<button type="button" aria-label="تشغيل فيديو: ' + esc(v.title) + '" class="group relative mx-auto block w-full max-w-[340px] text-start">' +
+          '<img alt="" class="aspect-[9/16] w-full bg-white object-contain px-6" src="tv-logo-sgsgynma.webp">' +
           '<span class="absolute inset-0 flex items-center justify-center"><span class="flex h-16 w-16 items-center justify-center rounded-full bg-[var(--red)] text-2xl text-white shadow-lg transition-transform group-hover:scale-110">▶</span></span>' +
         '</button>' +
         '<div class="p-4"><p class="text-sm font-bold text-[#e8c766]">' + esc(v.tag) + '</p>' +
@@ -415,8 +415,8 @@
 
   /* ---------- video section (Facebook reel embeds, same as the reference) ---------- */
   var FB_VIDEOS = {
-    'الغاز المصري.. هل تكفي 4 مليارات في 2027؟': 'https://www.facebook.com/plugins/video.php?href=https%3A%2F%2Ffacebook.com%2Freel%2F1840023433888633%2F&show_text=false&autoplay=true',
-    'المنصورة في مهمة صعبة النهاردة.. وليفربول وأرسنال بالليل': 'https://www.facebook.com/plugins/video.php?href=https%3A%2F%2Ffacebook.com%2Freel%2F1495794685365146%2F&show_text=false&autoplay=true'
+    'الغاز المصري.. هل تكفي 4 مليارات في 2027؟': 'https://www.facebook.com/plugins/video.php?href=https%3A%2F%2Ffacebook.com%2Freel%2F1840023433888633%2F&show_text=false&autoplay=false&width=340',
+    'المنصورة في مهمة صعبة النهاردة.. وليفربول وأرسنال بالليل': 'https://www.facebook.com/plugins/video.php?href=https%3A%2F%2Ffacebook.com%2Freel%2F1495794685365146%2F&show_text=false&autoplay=false&width=340'
   };
   function playVideo(btn) {
     var label = btn.getAttribute('aria-label') || '';
@@ -424,9 +424,9 @@
     var url = FB_VIDEOS[title];
     if (!url) return false;
     var box = document.createElement('div');
-    box.className = btn.className.replace(/\bgroup\b/, '').trim() + ' bg-[#0a1830]';
+    box.className = btn.className.replace(/\bgroup\b/, '').trim() + ' mx-auto max-w-[340px] bg-[#0a1830]';
     box.style.position = 'relative';
-    box.innerHTML = '<iframe src="' + url + '" title="' + esc(title) + '" class="aspect-video w-full" style="border:0;overflow:hidden;display:block" scrolling="no" frameborder="0" allowfullscreen="true" allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share"></iframe>';
+    box.innerHTML = '<iframe src="' + url + '" title="' + esc(title) + '" class="aspect-[9/16] w-full" style="border:0;overflow:hidden;display:block" scrolling="no" frameborder="0" allowfullscreen="true" allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share"></iframe>';
     btn.replaceWith(box);
     return true;
   }
