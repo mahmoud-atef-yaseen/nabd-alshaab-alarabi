@@ -398,8 +398,8 @@
   function renderVideoPage() {
     var cards = VIDEO_ITEMS.map(function (v) {
       return '<article class="overflow-hidden rounded-[var(--radius)] border border-[#e8c766] bg-[#0f1e38] text-white">' +
-        '<button type="button" aria-label="تشغيل فيديو: ' + esc(v.title) + '" class="group relative mx-auto block w-full max-w-[340px] text-start">' +
-          '<img alt="" class="aspect-[9/16] w-full bg-white object-contain px-6" src="tv-logo-sgsgynma.webp">' +
+        '<button type="button" aria-label="تشغيل فيديو: ' + esc(v.title) + '" class="group relative block w-full text-start" style="max-width:340px;margin-inline:auto">' +
+          '<img alt="" class="w-full bg-white object-contain px-6" style="aspect-ratio:9/16;height:auto" src="tv-logo-sgsgynma.webp">' +
           '<span class="absolute inset-0 flex items-center justify-center"><span class="flex h-16 w-16 items-center justify-center rounded-full bg-[var(--red)] text-2xl text-white shadow-lg transition-transform group-hover:scale-110">▶</span></span>' +
         '</button>' +
         '<div class="p-4"><p class="text-sm font-bold text-[#e8c766]">' + esc(v.tag) + '</p>' +
@@ -426,9 +426,11 @@
     var url = FB_VIDEOS[title];
     if (!url) return false;
     var box = document.createElement('div');
-    box.className = btn.className.replace(/\bgroup\b/, '').trim() + ' mx-auto max-w-[340px] bg-[#0a1830]';
+    box.className = btn.className.replace(/\bgroup\b/, '').trim() + ' bg-[#0a1830]';
+    box.style.maxWidth = '340px';
+    box.style.marginInline = 'auto';
     box.style.position = 'relative';
-    box.innerHTML = '<iframe src="' + url + '" title="' + esc(title) + '" class="aspect-[9/16] w-full" style="border:0;overflow:hidden;display:block" scrolling="no" frameborder="0" allowfullscreen="true" allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share"></iframe>';
+    box.innerHTML = '<iframe src="' + url + '" title="' + esc(title) + '" class="w-full" style="border:0;overflow:hidden;display:block;width:100%;aspect-ratio:9/16;height:auto" scrolling="no" frameborder="0" allowfullscreen="true" allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share"></iframe>';
     btn.replaceWith(box);
     return true;
   }
