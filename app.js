@@ -100,7 +100,8 @@
         if (Number(im.after) === i + 1) {
           paras += '<figure class="mt-6 overflow-hidden rounded-[var(--radius)] border" style="border-color:var(--border)">' +
             '<img alt="' + esc(im.caption || '') + '" class="w-full" src="' + esc(im.src) + '">' +
-            (im.caption ? '<figcaption class="bg-[var(--surface-alt)] px-4 py-2 text-xs text-[var(--dim)]">' + esc(im.caption) + '</figcaption>' : '') +
+            (im.caption || im.credit ? '<figcaption class="bg-[var(--surface-alt)] px-4 py-2 text-xs text-[var(--dim)]">' + esc(im.caption || '') +
+              (im.credit ? '<span class="block pt-1">' + esc(im.credit) + '</span>' : '') + '</figcaption>' : '') +
             '</figure>';
         }
       });
