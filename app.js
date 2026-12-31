@@ -94,7 +94,8 @@
     if (st.dek && body.length === 1 && body[0].trim() === st.dek.trim()) body = [];
     var paras = body.map(function (p) { return '<p class="mt-4 text-lg leading-relaxed">' + esc(p) + '</p>'; }).join('');
     return '<article class="mt-8 overflow-hidden rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)]">' +
-      (st.image ? '<img alt="' + esc(st.title) + '" class="aspect-[16/9] w-full object-cover" src="' + esc(st.image) + '">' : '') +
+      (st.image ? '<img alt="' + esc(st.title) + '" class="aspect-[16/9] w-full object-cover" src="' + esc(st.image) + '">' +
+        '<p class="bg-[var(--surface-alt)] px-5 py-2 text-xs text-[var(--dim)]">' + esc(caption(st)) + '</p>' : '') +
       '<div class="p-5 sm:p-8">' +
         chipsHTML(st) +
         '<h1 id="article-title" class="font-headline mt-3 text-3xl font-bold leading-snug sm:text-4xl">' + esc(st.title) + '</h1>' +
