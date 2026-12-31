@@ -139,11 +139,11 @@
   var OWNER='mahmoud-atef-yaseen', REPO='nabd-alshaab-alarabi', BRANCH='main';
   var API='https://api.github.com/repos/'+OWNER+'/'+REPO;
   var SECTIONS=['مصر','عاجل','سياسة','اقتصاد','تكنولوجيا واتصالات','رياضة','فن وثقافة','صحة','هي والجمال','تعليم','حوادث','محليات','الدقهلية','تحقيقات','حوارات','نبض الرأي','كاريكاتير'];
-  var QKEY='nabd_admin_queue_v1', TKEY='nabd_admin_token', DEBOUNCE_MS=120000;
+  var QKEY='nabd_admin_queue_v1', DKEY='nabd_admin_deletes_v1', TKEY='nabd_admin_token', DEBOUNCE_MS=120000;
 
   var $=function(id){return document.getElementById(id)};
   var token=localStorage.getItem(TKEY)||'';
-  var queue=[], timer=null, deadline=0, tick=null, published=[];
+  var queue=[], dels=[], timer=null, deadline=0, tick=null, published=[];
 
   function msg(el,text,kind){ el.className='msg '+(kind||'info'); el.textContent=text; }
   function clearMsg(el){ el.className='msg'; el.textContent=''; }
@@ -195,14 +195,22 @@
   /* ---------- queue ---------- */
   function loadQueue(){
     try{ queue=JSON.parse(localStorage.getItem(QKEY)||'[]'); }catch(e){ queue=[]; }
+    try{ dels=JSON.parse(localStorage.getItem(DKEY)||'[]'); }catch(e){ dels=[]; }
     renderQueue();
   }
   function saveQueue(){ localStorage.setItem(QKEY,JSON.stringify(queue)); renderQueue(); }
+  function saveDels(){ localStorage.setItem(DKEY,JSON.stringify(dels)); renderQueue(); renderPublished(); }
 
   function renderQueue(){
     var ul=$('queueList'); ul.innerHTML='';
-    if(!queue.length){ $('queueHint').textContent='مفيش حاجة في الانتظار.'; $('flushBtn').disabled=true; return; }
-    $('queueHint').textContent=queue.length+' خبر في الانتظار. هيتنشروا في commit واحد عشان ميتعملش build لكل خبر.';
+    var nAdd=queue.length, nDel=dels.length;
+    if(!nAdd && !nDel){
+      $('queueHint').textContent='مفيش حاجة في الانتظار.';
+      $('flushBtn').disabled=true;
+      if(tick){ clearInterval(tick); tick=null; $('countdown').textContent=''; }
+      return;
+    }
+    $('queueHint').textContent=(nAdd? nAdd+' خبر للنشر':'')+(nAdd&&nDel?' + ':'')+(nDel? nDel+' خبر للحذف':'')+' — هيتعملوا في commit واحد عشان ميتعملش build لكل خبر.';
     $('flushBtn').disabled=false;
     queue.forEach(function(item,i){
       var li=document.createElement('li');
@@ -211,6 +219,16 @@
       var b=document.createElement('button');
       b.className='danger'; b.textContent='شيل';
       b.onclick=function(){ queue.splice(i,1); saveQueue(); };
+      li.appendChild(b);
+      ul.appendChild(li);
+    });
+    dels.forEach(function(id){
+      var s=published.filter(function(x){return x.id===id})[0];
+      var li=document.createElement('li');
+      li.innerHTML='<span class="t">حذف: '+escapeHtml(s? s.title : id)+'</span>';
+      var b=document.createElement('button');
+      b.className='danger'; b.textContent='تراجع';
+      b.onclick=function(){ dels=dels.filter(function(x){return x!==id}); saveDels(); };
       li.appendChild(b);
       ul.appendChild(li);
     });
@@ -263,7 +281,22 @@
   }
 
   function slugify(t){
-    return String(t).trim().replace(/[^\u0621-\u064Aa-zA-Z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,50)||('story-'+Date.now());
+    var map={'ا':'a','أ':'a','إ':'a','آ':'a','ب':'b','ت':'t','ث':'th','ج':'j','ح':'h','خ':'kh','د':'d','ذ':'dh','ر':'r','ز':'z','س':'s','ش':'sh','ص':'s','ض':'d','ط':'t','ظ':'z','ع':'a','غ':'gh','ف':'f','ق':'q','ك':'k','ل':'l','م':'m','ن':'n','ه':'h','و':'w','ي':'y','ى':'a','ة':'a','ء':'','ئ':'y','ؤ':'w','ﻻ':'la'};
+    var s=String(t||'').trim();
+    var out='';
+    for(var i=0;i<s.length;i++){ var ch=s[i]; out += (map[ch]!==undefined? map[ch] : ch); }
+    out=out.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,60).replace(/-+$/,'');
+    return out || ('story-'+Date.now().toString(36));
+  }
+
+  var MONTHS=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+  function checkDate(v){
+    var m=String(v||'').trim().match(/^([٠-٩0-9]{1,2})\s+(\S+)\s+([٠-٩0-9]{4})$/);
+    if(!m) throw new Error('التاريخ لازم يكون بالشكل: ١ يناير ٢٠٢٧');
+    if(MONTHS.indexOf(m[2])<0) throw new Error('اسم الشهر مش مفهوم. استخدم: '+MONTHS.join(' / '));
+    var day=+m[1].replace(/[٠-٩]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'.indexOf(d)});
+    if(day<1||day>31) throw new Error('اليوم غلط في التاريخ');
+    return m[1]+' '+m[2]+' '+m[3];
   }
 
   function collect(){
@@ -271,13 +304,15 @@
     var body=$('body').value.split(/\n\s*\n/).map(function(p){return p.replace(/\n/g,' ').trim()}).filter(Boolean);
     if(!title) throw new Error('العنوان مطلوب');
     if(!body.length) throw new Error('النص مطلوب');
+    var date=checkDate($('date').value);
     var id=slugify(title)+'-'+Date.now().toString(36).slice(-4);
     var src=$('source').value.trim();
+    var hasImg=$('image').files && $('image').files[0];
     var story={
       id:id, section:$('section').value, type:$('type').value, title:title,
-      dek:$('dek').value.trim(), date:$('date').value.trim(),
-      byline:'هيئة تحرير نبض الشعب • '+$('date').value.trim(),
-      sources: src? [src]:[], image: id+'.webp',
+      dek:$('dek').value.trim(), date:date,
+      byline:'هيئة تحرير نبض الشعب • '+date,
+      sources: src? [src]:[], image: hasImg? (id+'.webp') : '',
       body:body, needs_source:false, credit:$('credit').value.trim()|| (src? 'صورة: '+src : 'صورة توضيحية')
     };
     return story;
@@ -325,7 +360,7 @@
 
   /* ---------- publish ---------- */
   function flush(){
-    if(!queue.length) return;
+    if(!queue.length && !dels.length) return;
     if(timer){ clearTimeout(timer); timer=null; }
     $('flushBtn').disabled=true;
     msg($('pubMsg'),'جاري النشر…','info');
@@ -349,6 +384,7 @@
             });
           });
           return chain.then(function(){
+            if(dels.length) data.stories=data.stories.filter(function(s){ return dels.indexOf(s.id)<0; });
             queue.forEach(function(item){ data.stories.unshift(item.story); });
             var text=JSON.stringify(data,null,1);
             return gh('/git/blobs',{method:'POST',body:JSON.stringify({content:b64encodeUtf8(text),encoding:'base64'})});
@@ -356,9 +392,10 @@
             tree.push({path:'content.json',mode:'100644',type:'blob',sha:blob.sha});
             return gh('/git/trees',{method:'POST',body:JSON.stringify({base_tree:ctx.baseTree,tree:tree})});
           }).then(function(newTree){
-            var n=queue.length;
+            var n=queue.length, d=dels.length;
+            var m=(n? 'نشر '+n+' خبر':'')+((n&&d)?' و':'')+(d? 'حذف '+d+' خبر':'');
             return gh('/git/commits',{method:'POST',body:JSON.stringify({
-              message:'نشر '+n+' خبر من لوحة التحرير', tree:newTree.sha, parents:[ctx.parentSha]
+              message:m+' من لوحة التحرير', tree:newTree.sha, parents:[ctx.parentSha]
             })});
           }).then(function(commit){
             return gh('/git/refs/heads/'+BRANCH,{method:'PATCH',body:JSON.stringify({sha:commit.sha})})
@@ -367,11 +404,14 @@
         });
       })
       .then(function(commit){
-        var n=queue.length;
-        queue=[]; saveQueue();
-        msg($('pubMsg'),'اتنشر '+n+' خبر في commit واحد: '+commit.sha.slice(0,7)+' — الصفحة بتتحدث خلال دقيقة تقريبًا.','ok');
-        if(tick){clearInterval(tick); $('countdown').textContent='';}
-        loadPublished();
+        var n=queue.length, d=dels.length;
+        queue=[]; dels=[];
+        localStorage.setItem(QKEY,'[]'); localStorage.setItem(DKEY,'[]');
+        renderQueue();
+        var parts=[]; if(n) parts.push('نشر '+n+' خبر'); if(d) parts.push('حذف '+d+' خبر');
+        msg($('pubMsg'),(parts.join(' و ')||'تم')+' في commit واحد: '+commit.sha.slice(0,7)+' — الصفحة بتتحدث خلال دقيقة تقريبًا.','ok');
+        if(tick){clearInterval(tick); tick=null; $('countdown').textContent='';}
+        setTimeout(loadPublished,1500);
       })
       .catch(function(e){
         msg($('pubMsg'),'فشل النشر: '+e.message,'err');
@@ -384,50 +424,32 @@
     gh('/contents/content.json?ref='+BRANCH).then(function(res){
       var data=JSON.parse(b64decodeUtf8(res.content));
       published=data.stories.slice(0,25);
-      var ul=$('pubList'); ul.innerHTML='';
-      published.forEach(function(s){
-        var li=document.createElement('li');
-        li.innerHTML='<span class="t">'+escapeHtml(s.title)+' <span class="pill">'+escapeHtml(s.section)+'</span></span>';
-        var b=document.createElement('button');
-        b.className='danger'; b.textContent='حذف';
-        b.onclick=function(){
-          if(!confirm('تحذف الخبر ده من الموقع؟')) return;
-          deleteStory(s.id);
-        };
-        li.appendChild(b);
-        ul.appendChild(li);
-      });
+      renderPublished();
     }).catch(function(e){ msg($('pubMsg'),'مش قادر أقرأ الأخبار: '+e.message,'err'); });
   }
 
+  function renderPublished(){
+    var ul=$('pubList'); if(!ul) return;
+    ul.innerHTML='';
+    published.forEach(function(s){
+      var marked=dels.indexOf(s.id)>=0;
+      var li=document.createElement('li');
+      if(marked) li.className='pending';
+      li.innerHTML='<span class="t">'+escapeHtml(s.title)+' <span class="pill">'+escapeHtml(s.section)+'</span></span>';
+      var b=document.createElement('button');
+      b.className='danger';
+      b.textContent=marked? 'تراجع':'حذف';
+      b.onclick=function(){
+        if(marked){ dels=dels.filter(function(x){return x!==s.id}); saveDels(); return; }
+        if(dels.indexOf(s.id)<0){ dels.push(s.id); saveDels(); scheduleFlush(); }
+      };
+      li.appendChild(b);
+      ul.appendChild(li);
+    });
+  }
+
   function deleteStory(id){
-    msg($('pubMsg'),'جاري الحذف…','info');
-    gh('/git/ref/heads/'+BRANCH)
-      .then(function(ref){
-        var parentSha=ref.object.sha;
-        return gh('/git/commits/'+parentSha).then(function(c){return {parentSha:parentSha,baseTree:c.tree.sha}});
-      })
-      .then(function(ctx){
-        return gh('/contents/content.json?ref='+BRANCH).then(function(res){
-          var data=JSON.parse(b64decodeUtf8(res.content));
-          var before=data.stories.length;
-          data.stories=data.stories.filter(function(s){return s.id!==id});
-          if(data.stories.length===before) throw new Error('الخبر مش موجود');
-          var text=JSON.stringify(data,null,1);
-          return gh('/git/blobs',{method:'POST',body:JSON.stringify({content:b64encodeUtf8(text),encoding:'base64'})})
-            .then(function(blob){
-              return gh('/git/trees',{method:'POST',body:JSON.stringify({base_tree:ctx.baseTree,tree:[{path:'content.json',mode:'100644',type:'blob',sha:blob.sha}]})});
-            })
-            .then(function(t){
-              return gh('/git/commits',{method:'POST',body:JSON.stringify({message:'حذف خبر من لوحة التحرير',tree:t.sha,parents:[ctx.parentSha]})});
-            })
-            .then(function(c){
-              return gh('/git/refs/heads/'+BRANCH,{method:'PATCH',body:JSON.stringify({sha:c.sha})}).then(function(){return c});
-            });
-        });
-      })
-      .then(function(c){ msg($('pubMsg'),'اتحذف في commit '+c.sha.slice(0,7)+'.','ok'); loadPublished(); })
-      .catch(function(e){ msg($('pubMsg'),'فشل الحذف: '+e.message,'err'); });
+    if(dels.indexOf(id)<0){ dels.push(id); saveDels(); scheduleFlush(); }
   }
 
   /* ---------- boot ---------- */

@@ -51,7 +51,7 @@
     var c = color(st.section);
     return '<article class="flex flex-col overflow-hidden rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)]">' +
       '<button type="button" aria-label="فتح خبر: ' + esc(st.title) + '" data-open="' + esc(st.id) + '" class="relative block text-start">' +
-        '<img alt="' + esc(st.title) + '" class="aspect-[16/9] w-full object-cover" loading="lazy" src="' + esc(st.image) + '">' +
+        (st.image ? '<img alt="' + esc(st.title) + '" class="aspect-[16/9] w-full object-cover" loading="lazy" src="' + esc(st.image) + '">' : '<div class="aspect-[16/9] w-full bg-[var(--border)]"></div>') +
         '<span class="absolute bottom-2 start-2 rounded bg-black/60 px-1.5 py-0.5 text-[10px] text-white/90">' + esc(caption(st)) + '</span>' +
       '</button>' +
       '<div class="flex flex-1 flex-col p-4">' +
