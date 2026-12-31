@@ -219,6 +219,9 @@
       var open = e.target.closest('[data-open]');
       if (open) { e.preventDefault(); openStory(open.getAttribute('data-open')); return; }
 
+      var vid = e.target.closest('[aria-label^="تشغيل فيديو"]');
+      if (vid && playVideo(vid)) { e.preventDefault(); return; }
+
       var btn = e.target.closest('button, a');
       if (!btn) return;
       var label = btn.getAttribute('aria-label') || '';
@@ -360,6 +363,25 @@
       var note = card.querySelector('p.mt-3.text-sm');
       if (note) note.textContent = 'شاركنا رأيك — شكرًا لتصويتك (' + total + ' صوت)';
     }
+  }
+
+
+  /* ---------- video section (Facebook reel embeds, same as the reference) ---------- */
+  var FB_VIDEOS = {
+    'الغاز المصري.. هل تكفي 4 مليارات في 2027؟': 'https://www.facebook.com/plugins/video.php?href=https%3A%2F%2Ffacebook.com%2Freel%2F1840023433888633%2F&show_text=false&autoplay=true',
+    'المنصورة في مهمة صعبة النهاردة.. وليفربول وأرسنال بالليل': 'https://www.facebook.com/plugins/video.php?href=https%3A%2F%2Ffacebook.com%2Freel%2F1495794685365146%2F&show_text=false&autoplay=true'
+  };
+  function playVideo(btn) {
+    var label = btn.getAttribute('aria-label') || '';
+    var title = label.replace(/^تشغيل فيديو:\s*/, '').trim();
+    var url = FB_VIDEOS[title];
+    if (!url) return false;
+    var box = document.createElement('div');
+    box.className = btn.className.replace(/\bgroup\b/, '').trim() + ' bg-[#0a1830]';
+    box.style.position = 'relative';
+    box.innerHTML = '<iframe src="' + url + '" title="' + esc(title) + '" class="aspect-video w-full" style="border:0;overflow:hidden;display:block" scrolling="no" frameborder="0" allowfullscreen="true" allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share"></iframe>';
+    btn.replaceWith(box);
+    return true;
   }
 
   /* ---------- search box ---------- */
