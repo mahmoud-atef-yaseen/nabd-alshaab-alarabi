@@ -372,10 +372,12 @@
       box.innerHTML = Object.keys(data.counts).map(function (k) {
         var pct = Math.round((data.counts[k] / total) * 100);
         var mine = (k === data.choice);
-        return '<div class="w-full rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface-alt)] px-3 py-2">' +
-          '<div class="flex items-center justify-between gap-2 text-sm font-medium">' +
-          '<span>' + esc(k) + (mine ? ' <span style="color:var(--gold)">✓</span>' : '') + '</span><span>' + pct + '%</span></div>' +
-          '<div class="mt-1 h-1.5 w-full overflow-hidden rounded-full bg-[var(--border)]"><div class="h-full rounded-full" style="width:' + pct + '%;background:' + (mine ? 'var(--red)' : 'var(--accent)') + '"></div></div>' +
+        var bar = 'height:6px;width:100%;background:var(--border);border-radius:999px;overflow:hidden;margin-top:6px;display:block';
+        var fill = 'height:6px;border-radius:999px;width:' + pct + '%;background:' + (mine ? 'var(--red)' : 'var(--accent)') + ';display:block';
+        return '<div style="display:block;width:100%;box-sizing:border-box;border:1px solid var(--border);background:var(--surface-alt);border-radius:var(--radius);padding:8px 12px;margin-bottom:8px">' +
+          '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px;font-weight:600;line-height:1.6">' +
+          '<span>' + esc(k) + (mine ? ' <span style="color:var(--gold)">&#10003;</span>' : '') + '</span><span>' + pct + '%</span></div>' +
+          '<span style="' + bar + '"><span style="' + fill + '"></span></span>' +
           '</div>';
       }).join('');
       var note = card.querySelector('p.mt-3.text-sm');
@@ -385,7 +387,7 @@
 
 
 
-  var VIDEO_ITEMS = [
+    var VIDEO_ITEMS = [
     { title: 'الغاز المصري.. هل تكفي 4 مليارات في 2027؟',
       dek: 'ريل تقريري عن إنتاج مصر من الغاز الطبيعي: 3.82 مليار قدم مكعب يوميًا حاليًا بحسب وزير البترول كريم بدوي، ومتوسط متوقع بين 3.5 و4 مليارات في 2027، مقابل استهلاك نحو 6.5 مليار قدم مكعب يوميًا في 2026.',
       date: '٣٠ ديسمبر ٢٠٢٦', tag: 'تقارير' },
