@@ -19,7 +19,7 @@
     });
   }
   function color(section) { return COLORS[section] || '#10233f'; }
-  function caption(st) { return 'رسم توضيحي لقسم ' + st.section + ' — ' + SITE; }
+  function caption(st) { return st.credit ? st.credit : ('صورة توضيحية — ' + SITE); }
   function sourcesLine(st) { return (st.sources && st.sources.length) ? '• المصادر: ' + st.sources.join('، ') : ''; }
 
   function chipsHTML(st) {
@@ -138,6 +138,7 @@
     var parts = h.split('/');
     if (parts[0] === 'section' && parts[1]) return { view: 'section', name: decodeURIComponent(parts[1]) };
     if (parts[0] === 'article' && parts[1]) return { view: 'article', id: decodeURIComponent(parts[1]) };
+    if (parts[0] === 'video') return { view: 'video' };
     if (parts[0] === 'search') return { view: 'search', q: decodeURIComponent(parts.slice(1).join('/') || '') };
     return { view: 'home' };
   }
@@ -153,6 +154,8 @@
       else { html = emptyHTML('الخبر غير موجود.'); }
     } else if (r.view === 'search') {
       html = renderSearch(r.q); title = 'بحث: ' + r.q + ' — ' + SITE;
+    } else if (r.view === 'video') {
+      html = renderVideoPage(); title = 'نبض الشعب TV — ' + SITE;
     }
     var isHome = (r.view === 'home');
     homeMain.hidden = !isHome;
@@ -227,8 +230,9 @@
       var label = btn.getAttribute('aria-label') || '';
       if (btn.tagName === 'BUTTON') {
         if (label === 'الصفحة الرئيسية') { e.preventDefault(); location.hash = '#/'; return; }
+        if (label.indexOf('نبض الشعب TV') > -1) { e.preventDefault(); location.hash = '#/video'; return; }
         var sec = label.match(/^قسم (.+)$/);
-        if (sec && sec[1] !== 'الفيديو نبض الشعب TV') { e.preventDefault(); location.hash = '#/section/' + encodeURIComponent(sec[1]); return; }
+        if (sec) { e.preventDefault(); location.hash = '#/section/' + encodeURIComponent(sec[1]); return; }
         if (/^(فتح خبر|فتح خبر شاشة آخر الأخبار|فتح خبر الدقهلية)/.test(label) || /فتح خبر/.test(label)) {
           var st = storyFor(btn);
           if (st) { e.preventDefault(); openStory(st.id); return; }
@@ -366,6 +370,35 @@
   }
 
 
+
+  var VIDEO_ITEMS = [
+    { title: 'الغاز المصري.. هل تكفي 4 مليارات في 2027؟',
+      dek: 'ريل تقريري عن إنتاج مصر من الغاز الطبيعي: 3.82 مليار قدم مكعب يوميًا حاليًا بحسب وزير البترول كريم بدوي، ومتوسط متوقع بين 3.5 و4 مليارات في 2027، مقابل استهلاك نحو 6.5 مليار قدم مكعب يوميًا في 2026.',
+      date: '٣٠ ديسمبر ٢٠٢٦', tag: 'تقارير' },
+    { title: 'المنصورة في مهمة صعبة النهاردة.. وليفربول وأرسنال بالليل',
+      dek: 'قراءة في مباريات اليوم: مهمة صعبة للمنصورة، ومواجهات ليفربول وأرسنال في الدوري الإنجليزي.',
+      date: '٣٠ ديسمبر ٢٠٢٦', tag: 'رياضة' }
+  ];
+  function renderVideoPage() {
+    var cards = VIDEO_ITEMS.map(function (v) {
+      return '<article class="overflow-hidden rounded-[var(--radius)] border border-[#e8c766] bg-[#0f1e38] text-white">' +
+        '<button type="button" aria-label="تشغيل فيديو: ' + esc(v.title) + '" class="group relative block w-full text-start">' +
+          '<img alt="" class="aspect-video w-full bg-white object-contain px-8" src="tv-logo-sgsgynma.webp">' +
+          '<span class="absolute inset-0 flex items-center justify-center"><span class="flex h-16 w-16 items-center justify-center rounded-full bg-[var(--red)] text-2xl text-white shadow-lg transition-transform group-hover:scale-110">▶</span></span>' +
+        '</button>' +
+        '<div class="p-4"><p class="text-sm font-bold text-[#e8c766]">' + esc(v.tag) + '</p>' +
+        '<h3 class="font-headline mt-1 text-xl font-bold leading-snug">' + esc(v.title) + '</h3>' +
+        '<p class="mt-2 leading-relaxed text-white/75">' + esc(v.dek) + '</p>' +
+        '<p class="mt-2 text-sm text-white/60">' + esc(v.date) + '</p></div></article>';
+    }).join('');
+    return '<section class="mt-8 overflow-hidden rounded-[var(--radius)] bg-[#10233f] p-5 text-white">' +
+      '<div class="flex flex-wrap items-center gap-4">' +
+        '<img alt="شعار نبض الشعب TV" class="h-20 w-auto rounded-[var(--radius)] bg-white object-contain px-3 py-1" src="tv-logo-sgsgynma.webp">' +
+        '<div class="min-w-0"><h2 class="font-headline text-3xl font-bold text-[#e8c766]">نبض الشعب TV</h2>' +
+        '<p class="text-white/75">الخبر بالصوت والصورة — نشرات وريلز وتقارير من قلب الحدث</p></div></div>' +
+      '<div class="mt-5 grid gap-5 lg:grid-cols-2">' + cards + '</div></section>';
+  }
+
   /* ---------- video section (Facebook reel embeds, same as the reference) ---------- */
   var FB_VIDEOS = {
     'الغاز المصري.. هل تكفي 4 مليارات في 2027؟': 'https://www.facebook.com/plugins/video.php?href=https%3A%2F%2Ffacebook.com%2Freel%2F1840023433888633%2F&show_text=false&autoplay=true',
@@ -399,6 +432,21 @@
   }
 
   /* ---------- boot ---------- */
+
+  function syncHomeImages() {
+    var cards = document.querySelectorAll('main article');
+    Array.prototype.forEach.call(cards, function (art) {
+      var t = art.querySelector('.font-headline');
+      if (!t) return;
+      var st = state.byTitle[t.textContent.trim()];
+      if (!st || !st.image) return;
+      var img = art.querySelector('img');
+      if (img) { img.src = st.image; img.alt = st.title; }
+      var cap = art.querySelector('span.absolute');
+      if (cap) cap.textContent = caption(st);
+    });
+  }
+
   function boot(data) {
     state.stories = data.stories || [];
     state.stories.forEach(function (s) {
@@ -416,6 +464,7 @@
     homeMain.after(routeView);
 
     bindGlobalClicks();
+    syncHomeImages();
     setupCarousel();
     setupPoll();
     setupSearch();
