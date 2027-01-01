@@ -143,7 +143,7 @@
 
   var $=function(id){return document.getElementById(id)};
   var token=localStorage.getItem(TKEY)||'';
-  var queue=[], dels=[], timer=null, deadline=0, tick=null, published=[];
+  var queue=[], dels=[], timer=null, deadline=0, tick=null, published=[], flushTries=0, MAX_TRIES=2;
 
   function msg(el,text,kind){ el.className='msg '+(kind||'info'); el.textContent=text; }
   function clearMsg(el){ el.className='msg'; el.textContent=''; }
@@ -449,6 +449,7 @@
         });
       })
       .then(function(commit){
+        flushTries=0;
         var n=queue.length, d=dels.length;
         queue=[]; dels=[];
         localStorage.setItem(QKEY,'[]'); localStorage.setItem(DKEY,'[]');
@@ -459,7 +460,15 @@
         setTimeout(loadPublished,1500);
       })
       .catch(function(e){
-        msg($('pubMsg'),'فشل النشر: '+e.message,'err');
+        var msgText=String(e && e.message || e || '');
+        if(/fast forward/i.test(msgText) && flushTries<MAX_TRIES){
+          flushTries++;
+          msg($('pubMsg'),'الفرع اتغير في نفس اللحظة — بيعيد المحاولة ('+flushTries+'/'+MAX_TRIES+')…','info');
+          setTimeout(function(){ flush(); },2000);
+          return;
+        }
+        flushTries=0;
+        msg($('pubMsg'),'فشل النشر: '+msgText+(/fast forward/i.test(msgText)?' — جرّب تنشر تاني بعد شوية.':''),'err');
         $('flushBtn').disabled=false;
       });
   }
