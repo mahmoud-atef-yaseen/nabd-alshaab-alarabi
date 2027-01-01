@@ -517,13 +517,13 @@
     var slot = document.getElementById('adminEntry');
     if (!slot) return;
     var ok = false;
-    try { ok = localStorage.getItem('nabd_admin_ok') === '1' || !!localStorage.getItem('nabd_admin_token'); } catch (e) {}
+    try { ok = localStorage.getItem('nabd_admin_ok') === '1'; } catch (e) {}
     if (!ok) { slot.textContent = ''; slot.className = 'col-span-full'; return; }
     slot.className = 'col-span-full mt-2 border-t border-white/10 pt-4 text-center';
     slot.innerHTML = '<a href="./admin.html" rel="nofollow" class="inline-block rounded-full border border-white/30 px-4 py-1.5 text-sm text-white/80 hover:bg-white/10">لوحة التحكم</a>';
   }
 
-  function start(){
+  document.addEventListener('DOMContentLoaded', function () {
     renderAdminEntry();
     fetch('content.json', { cache: 'no-cache' })
       .then(function (r) { if (!r.ok) throw new Error('content.json ' + r.status); return r.json(); })
@@ -531,11 +531,5 @@
       .catch(function (err) {
         console.error('تعذر تحميل المحتوى:', err);
       });
-  }
-
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', start);
-  } else {
-    start();
-  }
+  });
 })();
