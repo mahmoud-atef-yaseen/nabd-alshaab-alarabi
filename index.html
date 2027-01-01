@@ -10,13 +10,20 @@
   <link rel="stylesheet" href="./site.css"><style id="nabd-mobile-css">
 #nabdMobBar{display:none;}
 @media (max-width:767px){
-  #nabdMobBar{display:flex;align-items:center;justify-content:center;margin-top:.55rem;}
-  #nabdMobBtn{display:inline-flex;align-items:center;gap:.45rem;border:1px solid #10233f;background:#10233f;color:#fff;border-radius:9999px;padding:.4rem 1.15rem;font-weight:700;font-size:1.02rem;line-height:1.5;font-family:inherit;cursor:pointer;}
-  #nabdMobBtn:active{opacity:.85;}
-  header h1 img{height:6rem !important;}
+  header > div{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto auto;column-gap:.7rem;row-gap:.35rem;align-items:center;text-align:start;padding-top:.5rem;padding-bottom:.5rem;}
+  header h1{grid-column:1;grid-row:1 / span 3;margin:0;}
+  header h1 img{height:5.5rem !important;padding-left:0 !important;padding-right:0 !important;}
+  header .nabd-tag{grid-column:2;grid-row:1;margin:0 !important;font-size:.95rem !important;}
+  #nabdMobBar{grid-column:2;grid-row:2;margin:0 !important;display:flex;justify-content:flex-start;}
+  #nabdMobBtn{display:inline-flex;align-items:center;gap:.4rem;border:1px solid #10233f;background:#10233f;color:#fff;border-radius:9999px;padding:.28rem 1rem;font-weight:700;font-size:.98rem;line-height:1.5;font-family:inherit;cursor:pointer;}
+  #hdr-updated{grid-column:2;grid-row:3;margin:0 !important;font-size:.8rem !important;}
   header .nabd-desc{display:none;}
   nav[aria-label="أقسام الجريدة"]{display:none;position:static !important;}
   nav[aria-label="أقسام الجريدة"].nabd-open{display:block;}
+  section[aria-label="شاشة آخر الأخبار المتحركة"] .screen-photo{aspect-ratio:2 / 1 !important;}
+  section[aria-label="شاشة آخر الأخبار المتحركة"] [class*="min-h-[5.5rem]"]{min-height:0 !important;font-size:1.45rem !important;line-height:1.35 !important;margin-top:.35rem !important;}
+  section[aria-label="شاشة آخر الأخبار المتحركة"] [class*="min-h-[3.25rem]"]{min-height:0 !important;font-size:.9rem !important;line-height:1.45 !important;}
+  section[aria-label="شاشة آخر الأخبار المتحركة"] p[class*="gap-x-3"]{flex-wrap:nowrap !important;overflow:hidden;white-space:nowrap;font-size:.72rem !important;}
 }
 </style><script>(function(){try{if(sessionStorage.getItem("nabd_html_probe")==="1")return;}catch(e){}
 fetch("./index.html?probe="+Date.now(),{cache:"no-store"}).then(function(r){return r.headers.get("last-modified");}).then(function(lm){if(!lm)return;var a=new Date(lm).getTime(),b=new Date(document.lastModified).getTime();if(a&&b&&a-b>2000){try{sessionStorage.setItem("nabd_html_probe","1");}catch(e){}location.reload();}}).catch(function(){});})();</script></head>
