@@ -4,6 +4,24 @@
  },
  "stories": [
   {
+   "id": "khbr-tjryby-akhtbar-zhwr-alkhbr-ala-alryysya-gsdw",
+   "section": "مصر",
+   "type": "خبر",
+   "title": "خبر تجريبي ٢ — اختبار ظهور الخبر على الرئيسية",
+   "dek": "سطر تجريبي تاني للاختبار، هيتحذف بعد التأكد.",
+   "date": "١ يناير ٢٠٢٧",
+   "byline": "هيئة تحرير نبض الشعب • ١ يناير ٢٠٢٧",
+   "sources": [
+    "نبض الشعب العربي"
+   ],
+   "image": "khbr-tjryby-akhtbar-zhwr-alkhbr-ala-alryysya-gsdw.webp",
+   "body": [
+    "نص الخبر التجريبي الثاني للاختبار."
+   ],
+   "needs_source": false,
+   "credit": "صورة توضيحية"
+  },
+  {
    "id": "khbr-tjryby-akhtbar-alnshr-mn-lwha-althryr-fmcv",
    "section": "مصر",
    "type": "خبر",
