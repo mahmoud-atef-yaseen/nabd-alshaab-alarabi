@@ -314,6 +314,7 @@
       id:id, section:$('section').value, type:$('type').value, title:title,
       dek:$('dek').value.trim(), date:date,
       byline:'هيئة تحرير نبض الشعب • '+date,
+      published_at: new Date().toISOString(),
       sources: src? [src]:[], image: hasImg? (id+'.webp') : '',
       body:body, needs_source:false, credit:$('credit').value.trim()|| (src? 'صورة: '+src : 'صورة توضيحية')
     };
@@ -403,13 +404,8 @@
         return gh('/git/commits/'+parentSha).then(function(c){ return {parentSha:parentSha, baseTree:c.tree.sha}; });
       })
       .then(function(ctx){
-        return Promise.all([
-          gh('/contents/content.json?ref='+BRANCH),
-          gh('/contents/index.html?ref='+BRANCH)
-        ]).then(function(res){
-          var contentRes = res[0], homeRes = res[1];
-          var data=JSON.parse(b64decodeUtf8(contentRes.content));
-          var home=b64decodeUtf8(homeRes.content);
+        return gh('/contents/content.json?ref='+BRANCH).then(function(res){
+          var data=JSON.parse(b64decodeUtf8(res.content));
           var tree=[];
           var chain=Promise.resolve();
           queue.forEach(function(item){
@@ -421,22 +417,13 @@
             });
           });
           return chain.then(function(){
-            var removedTitles = data.stories.filter(function(s){ return dels.indexOf(s.id)>=0; }).map(function(s){ return s.title; });
-            removedTitles.forEach(function(t){ home = stripDot(home, t); });
             if(dels.length) data.stories=data.stories.filter(function(s){ return dels.indexOf(s.id)<0; });
-            queue.forEach(function(item){
-              data.stories.unshift(item.story);
-              home = addDot(home, item.story.title);
-            });
-            home = capDots(home, MAX_DOTS);
+            queue.forEach(function(item){ data.stories.unshift(item.story); });
+            data.stories.sort(function(a,b){ var x=a.published_at||'', y=b.published_at||''; if(x===y) return 0; return x<y?1:-1; });
             var text=JSON.stringify(data,null,1);
-            return Promise.all([
-              gh('/git/blobs',{method:'POST',body:JSON.stringify({content:b64encodeUtf8(text),encoding:'base64'})}),
-              gh('/git/blobs',{method:'POST',body:JSON.stringify({content:b64encodeUtf8(home),encoding:'base64'})})
-            ]);
-          }).then(function(blobs){
-            tree.push({path:'content.json',mode:'100644',type:'blob',sha:blobs[0].sha});
-            tree.push({path:'index.html',mode:'100644',type:'blob',sha:blobs[1].sha});
+            return gh('/git/blobs',{method:'POST',body:JSON.stringify({content:b64encodeUtf8(text),encoding:'base64'})});
+          }).then(function(blob){
+            tree.push({path:'content.json',mode:'100644',type:'blob',sha:blob.sha});
             return gh('/git/trees',{method:'POST',body:JSON.stringify({base_tree:ctx.baseTree,tree:tree})});
           }).then(function(newTree){
             var n=queue.length, d=dels.length;

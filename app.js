@@ -260,6 +260,18 @@
     });
   }
 
+  /* ---------- ticker ---------- */
+  function rebuildTicker() {
+    var track = document.querySelector('.ticker-track');
+    if (!track) return;
+    var list = state.stories.slice(0, 10);
+    if (!list.length) return;
+    track.innerHTML = list.map(function (s) {
+      var c = color(s.section);
+      return '<span class="flex items-center"><button type="button" tabindex="0" data-open="' + esc(s.id) + '" aria-label="فتح خبر الشريط: ' + esc(s.title) + '" class="whitespace-nowrap px-3 py-2 text-base font-semibold leading-snug hover:underline"><span class="me-2 rounded px-1.5 py-0.5 text-xs font-bold text-white" style="background-color:' + c + '">' + esc(s.section) + '</span>' + esc(s.title) + '</button><span aria-hidden="true" class="text-[var(--gold)]">◆</span></span>';
+    }).join('');
+  }
+
   /* ---------- carousel ---------- */
   function setupCarousel() {
     var section = document.querySelector('main section[aria-label="شاشة آخر الأخبار المتحركة"]');
@@ -272,17 +284,27 @@
     var dekEl = article.querySelector('span.line-clamp-2:not(.font-headline)') || article.querySelectorAll('span.line-clamp-2')[1];
     var bylineP = article.querySelector('p');
     var counter = section.querySelector('span.ms-auto');
-    var dots = Array.prototype.slice.call(section.querySelectorAll('[aria-label^="عرض خبر الشاشة"]'));
+    var dotsWrap = section.querySelector('[role="group"]');
     var prev = section.querySelector('[aria-label="الخبر السابق في شاشة آخر الأخبار"]');
     var next = section.querySelector('[aria-label="الخبر التالي في شاشة آخر الأخبار"]');
     var slideBtn = article.querySelector('button');
 
-    var slides = dots.map(function (d) {
-      var t = d.getAttribute('aria-label').replace('عرض خبر الشاشة:', '').trim();
-      return state.byTitle[t] || null;
-    }).filter(Boolean);
+    /* الشرائح تُبنى من المحتوى نفسه: أحدث ٨ أخبار بحسب published_at */
+    var slides = state.stories.slice(0, 8);
     if (!slides.length) return;
-    var i = 0; /* newest story first: the first dot is the latest published */
+    var dots = [];
+    if (dotsWrap) {
+      dotsWrap.innerHTML = '';
+      slides.forEach(function (s) {
+        var d = document.createElement('button');
+        d.type = 'button';
+        d.className = 'h-2.5 min-h-0 rounded-full transition-all w-2.5 bg-[var(--border)] hover:bg-[var(--dim)]';
+        d.setAttribute('aria-label', 'عرض خبر الشاشة: ' + s.title);
+        dotsWrap.appendChild(d);
+        dots.push(d);
+      });
+    }
+    var i = 0;
 
     function paint(idx, animate) {
       var st = slides[idx];
@@ -461,7 +483,11 @@
   }
 
   function boot(data) {
-    state.stories = data.stories || [];
+    state.stories = (data.stories || []).slice().sort(function (a, b) {
+      var x = a.published_at || '', y = b.published_at || '';
+      if (x === y) return 0;
+      return x < y ? 1 : -1;
+    });
     state.stories.forEach(function (s) {
       state.byId[s.id] = s;
       state.byTitle[s.title.trim()] = s;
@@ -478,6 +504,7 @@
 
     bindGlobalClicks();
     syncHomeImages();
+    rebuildTicker();
     setupCarousel();
     setupPoll();
     setupSearch();
