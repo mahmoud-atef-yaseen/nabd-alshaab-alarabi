@@ -40,7 +40,7 @@
   var e1=document.getElementById('hdr-date');
   if(e1) e1.textContent = wd+'، '+ar(d)+' '+months[mo-1]+' '+ar(y)+' — القاهرة';
   var e2=document.getElementById('hdr-updated');
-  if(e2) e2.textContent = 'آخر تحديث للعدد: '+ar(d)+'/'+ar(mo)+'/'+ar(y)+'، '+ar(h12)+':'+ar(('0'+mi).slice(-2))+' '+period;
+  if(e2) e2.innerHTML = 'آخر تحديث للعدد: '+ar(d)+'/'+ar(mo)+'/'+ar(y)+'، <b style="font-weight:800;font-size:1.15em">'+ar(h12)+':'+ar(('0'+mi).slice(-2))+'</b> '+period;
 })();
 </script>
 </body></html>
