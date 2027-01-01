@@ -20,7 +20,9 @@
   header .nabd-desc{display:none;}
   nav[aria-label="أقسام الجريدة"]{display:none;position:static !important;}
   nav[aria-label="أقسام الجريدة"].nabd-open{display:block;}
-  section[aria-label="شاشة آخر الأخبار المتحركة"] .screen-photo{aspect-ratio:2 / 1 !important;}
+  section[aria-label="شاشة آخر الأخبار المتحركة"] .screen-photo{aspect-ratio:2.2 / 1 !important;}
+  section[aria-label="شاشة آخر الأخبار المتحركة"] [role="group"]{display:none !important;}
+  section[aria-label="شاشة آخر الأخبار المتحركة"] > div:last-child{justify-content:flex-end !important;padding:.1rem .75rem .35rem !important;}
   section[aria-label="شاشة آخر الأخبار المتحركة"] [class*="min-h-[5.5rem]"]{min-height:0 !important;font-size:1.45rem !important;line-height:1.35 !important;margin-top:.35rem !important;}
   section[aria-label="شاشة آخر الأخبار المتحركة"] [class*="min-h-[3.25rem]"]{display:none !important;}
   section[aria-label="شاشة آخر الأخبار المتحركة"] p[class*="gap-x-3"]{flex-wrap:nowrap !important;overflow:hidden;white-space:nowrap;font-size:.72rem !important;}
