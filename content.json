@@ -4,6 +4,24 @@
  },
  "stories": [
   {
+   "id": "khbr-tjryby-akhtbar-aaada-almhawla-v2sy",
+   "section": "مصر",
+   "type": "خبر",
+   "title": "خبر تجريبي ٤ — اختبار إعادة المحاولة",
+   "dek": "سطر تجريبي للاختبار فقط.",
+   "date": "١ يناير ٢٠٢٧",
+   "byline": "هيئة تحرير نبض الشعب • ١ يناير ٢٠٢٧",
+   "sources": [
+    "نبض الشعب العربي"
+   ],
+   "image": "",
+   "body": [
+    "نص الخبر التجريبي الرابع للاختبار."
+   ],
+   "needs_source": false,
+   "credit": "صورة توضيحية"
+  },
+  {
    "id": "khbr-tjryby-akhtbar-aaada-almhawla-uhyj",
    "section": "مصر",
    "type": "خبر",
