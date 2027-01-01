@@ -523,7 +523,7 @@
     slot.innerHTML = '<a href="./admin.html" rel="nofollow" class="inline-block rounded-full border border-white/30 px-4 py-1.5 text-sm text-white/80 hover:bg-white/10">لوحة التحكم</a>';
   }
 
-  document.addEventListener('DOMContentLoaded', function () {
+  function start(){
     renderAdminEntry();
     fetch('content.json', { cache: 'no-cache' })
       .then(function (r) { if (!r.ok) throw new Error('content.json ' + r.status); return r.json(); })
@@ -531,5 +531,11 @@
       .catch(function (err) {
         console.error('تعذر تحميل المحتوى:', err);
       });
-  });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', start);
+  } else {
+    start();
+  }
 })();
