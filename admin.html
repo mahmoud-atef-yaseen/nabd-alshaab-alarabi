@@ -358,6 +358,36 @@
 
   $('flushBtn').addEventListener('click',function(){ flush(); });
 
+  /* ---------- homepage carousel (index.html) ---------- */
+  var HOME_ANCHOR = 'aria-label="التنقل بين أخبار الشاشة">';
+  var DOT_PREFIX = '<button type="button" aria-label="عرض خبر الشاشة: ';
+  var DOT_CLASS = ' class="h-2.5 min-h-0 rounded-full transition-all w-2.5 bg-[var(--border)] hover:bg-[var(--dim)]"></button>';
+  var MAX_DOTS = 8;
+
+  function dotFor(title){
+    return DOT_PREFIX + escapeHtml(title).replace(/'/g,'&#39;') + '"' + DOT_CLASS;
+  }
+  function countDots(html){ return html.split(DOT_PREFIX).length - 1; }
+  function addDot(html, title){
+    if(html.indexOf(HOME_ANCHOR) < 0) return html;
+    if(html.indexOf(DOT_PREFIX + escapeHtml(title).replace(/'/g,'&#39;') + '"') > -1) return html;
+    return html.replace(HOME_ANCHOR, HOME_ANCHOR + dotFor(title));
+  }
+  function stripDot(html, title){
+    var d = dotFor(title);
+    return html.split(d).join('');
+  }
+  function capDots(html, max){
+    while(countDots(html) > max){
+      var last = html.lastIndexOf(DOT_PREFIX);
+      if(last < 0) break;
+      var end = html.indexOf('</button>', last);
+      if(end < 0) break;
+      html = html.slice(0, last) + html.slice(end + 9);
+    }
+    return html;
+  }
+
   /* ---------- publish ---------- */
   function flush(){
     if(!queue.length && !dels.length) return;
@@ -371,8 +401,13 @@
         return gh('/git/commits/'+parentSha).then(function(c){ return {parentSha:parentSha, baseTree:c.tree.sha}; });
       })
       .then(function(ctx){
-        return gh('/contents/content.json?ref='+BRANCH).then(function(res){
-          var data=JSON.parse(b64decodeUtf8(res.content));
+        return Promise.all([
+          gh('/contents/content.json?ref='+BRANCH),
+          gh('/contents/index.html?ref='+BRANCH)
+        ]).then(function(res){
+          var contentRes = res[0], homeRes = res[1];
+          var data=JSON.parse(b64decodeUtf8(contentRes.content));
+          var home=b64decodeUtf8(homeRes.content);
           var tree=[];
           var chain=Promise.resolve();
           queue.forEach(function(item){
@@ -384,12 +419,22 @@
             });
           });
           return chain.then(function(){
+            var removedTitles = data.stories.filter(function(s){ return dels.indexOf(s.id)>=0; }).map(function(s){ return s.title; });
+            removedTitles.forEach(function(t){ home = stripDot(home, t); });
             if(dels.length) data.stories=data.stories.filter(function(s){ return dels.indexOf(s.id)<0; });
-            queue.forEach(function(item){ data.stories.unshift(item.story); });
+            queue.forEach(function(item){
+              data.stories.unshift(item.story);
+              home = addDot(home, item.story.title);
+            });
+            home = capDots(home, MAX_DOTS);
             var text=JSON.stringify(data,null,1);
-            return gh('/git/blobs',{method:'POST',body:JSON.stringify({content:b64encodeUtf8(text),encoding:'base64'})});
-          }).then(function(blob){
-            tree.push({path:'content.json',mode:'100644',type:'blob',sha:blob.sha});
+            return Promise.all([
+              gh('/git/blobs',{method:'POST',body:JSON.stringify({content:b64encodeUtf8(text),encoding:'base64'})}),
+              gh('/git/blobs',{method:'POST',body:JSON.stringify({content:b64encodeUtf8(home),encoding:'base64'})})
+            ]);
+          }).then(function(blobs){
+            tree.push({path:'content.json',mode:'100644',type:'blob',sha:blobs[0].sha});
+            tree.push({path:'index.html',mode:'100644',type:'blob',sha:blobs[1].sha});
             return gh('/git/trees',{method:'POST',body:JSON.stringify({base_tree:ctx.baseTree,tree:tree})});
           }).then(function(newTree){
             var n=queue.length, d=dels.length;

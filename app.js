@@ -282,7 +282,7 @@
       return state.byTitle[t] || null;
     }).filter(Boolean);
     if (!slides.length) return;
-    var i = Math.max(0, slides.findIndex(function (s) { return s.title === titleEl.textContent.trim(); }));
+    var i = 0; /* newest story first: the first dot is the latest published */
 
     function paint(idx, animate) {
       var st = slides[idx];
@@ -331,13 +331,8 @@
       if (e.key === 'ArrowLeft') { stop(); go(i + 1, true); }
     });
     var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    // keep the server-rendered first slide exactly as it is; only sync the controls
-    if (counter) counter.textContent = (i + 1) + ' / ' + slides.length;
-    dots.forEach(function (d, k) {
-      var on = k === i;
-      d.className = 'h-2.5 min-h-0 rounded-full transition-all ' + (on ? 'w-7 bg-[var(--red)]' : 'w-2.5 bg-[var(--border)] hover:bg-[var(--dim)]');
-      if (on) { d.setAttribute('aria-current', 'true'); } else { d.removeAttribute('aria-current'); }
-    });
+    // render the first slide from content.json so a newly published story shows immediately
+    paint(i, false);
     if (!reduce) start();
   }
 
