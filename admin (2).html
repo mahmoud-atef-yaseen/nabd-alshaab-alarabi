@@ -1,0 +1,520 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>لوحة التحرير — جريدة نبض الشعب العربي</title>
+<style>
+  :root{--bg:#f4f1ea;--surface:#fff;--border:#dcd5c6;--text:#1c1c1c;--dim:#5c5c5c;--gold:#b08a2e;--red:#9b1c1c;--accent:#10233f}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,"Segoe UI",Tahoma,sans-serif;line-height:1.7}
+  header{background:var(--accent);color:#fff;padding:14px 18px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  header h1{font-size:18px;margin:0}
+  header .sp{margin-inline-start:auto;display:flex;gap:10px;align-items:center;font-size:13px}
+  header a{color:#e8c766;text-decoration:none}
+  main{max-width:1000px;margin:18px auto;padding:0 14px 60px}
+  .card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:16px;margin-bottom:16px}
+  .card h2{margin:0 0 12px;font-size:16px;border-bottom:2px solid var(--gold);padding-bottom:6px;display:inline-block}
+  label{display:block;font-size:13px;font-weight:600;margin:10px 0 4px}
+  input[type=text],input[type=password],textarea,select{width:100%;padding:8px 10px;border:1px solid var(--border);border-radius:6px;font-family:inherit;font-size:14px;background:#fff}
+  textarea{min-height:90px;resize:vertical}
+  .row{display:flex;gap:12px;flex-wrap:wrap}
+  .row>div{flex:1 1 220px}
+  button{cursor:pointer;font-family:inherit;font-size:14px;font-weight:700;padding:8px 16px;border-radius:6px;border:1px solid var(--border);background:#fff;color:var(--text)}
+  button.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+  button.gold{background:var(--gold);color:#fff;border-color:var(--gold)}
+  button.danger{background:#fff;color:var(--red);border-color:var(--red)}
+  button:disabled{opacity:.5;cursor:not-allowed}
+  .hint{font-size:12px;color:var(--dim);margin-top:4px}
+  .pill{display:inline-block;font-size:12px;padding:2px 8px;border-radius:999px;background:#eee;color:#333}
+  .msg{margin-top:10px;font-size:13px;padding:8px 10px;border-radius:6px;display:none}
+  .msg.ok{display:block;background:#e8f5e9;color:#1b5e20;border:1px solid #a5d6a7}
+  .msg.err{display:block;background:#fdecea;color:#8e1b1b;border:1px solid #f5c2bd}
+  .msg.info{display:block;background:#eef3fb;color:#123a6b;border:1px solid #b9cdea}
+  #preview{border:1px solid var(--border);border-radius:8px;overflow:hidden;background:#fff}
+  #preview img{width:100%;display:block;aspect-ratio:16/9;object-fit:cover;background:#ddd}
+  #preview .cap{font-size:10px;color:var(--dim);background:#f2efe6;padding:4px 10px}
+  #preview h3{margin:10px;font-size:20px}
+  #preview p.dek{margin:0 10px 10px;color:var(--dim);font-size:14px}
+  #preview .body{padding:0 10px 14px;font-size:14px;white-space:pre-wrap}
+  ul.list{list-style:none;padding:0;margin:0}
+  ul.list li{border:1px solid var(--border);border-radius:8px;padding:8px 10px;margin-bottom:8px;display:flex;gap:10px;align-items:center;font-size:13px}
+  ul.list li img{width:56px;height:32px;object-fit:cover;border-radius:4px;background:#ddd}
+  ul.list li .t{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .hidden{display:none!important}
+</style>
+</head>
+<body>
+<header>
+  <h1>لوحة التحرير — نبض الشعب العربي</h1>
+  <div class="sp">
+    <span id="who"></span>
+    <a href="./index.html">← الموقع</a>
+    <button type="button" id="logout" class="hidden" style="padding:4px 10px;font-size:12px">خروج</button>
+  </div>
+</header>
+
+<main>
+  <div class="card" id="loginCard">
+    <h2>الدخول بحساب GitHub</h2>
+    <p class="hint">الصق توكن النشر الخاص بالريبو (Contents: Read and write). التوكن بيتخزن في المتصفح ده بس، ومش بيتبعت لأي مكان غير api.github.com.</p>
+    <label for="tok">التوكن</label>
+    <input type="password" id="tok" autocomplete="off" placeholder="github_pat_...">
+    <div style="margin-top:12px"><button class="primary" id="loginBtn">دخول</button></div>
+    <div class="msg" id="loginMsg"></div>
+  </div>
+
+  <div id="app" class="hidden">
+    <div class="card">
+      <h2>خبر جديد</h2>
+      <div class="row">
+        <div>
+          <label for="section">القسم</label>
+          <select id="section"></select>
+        </div>
+        <div>
+          <label for="type">النوع</label>
+          <select id="type">
+            <option>خبر</option><option>تقرير</option><option>حوار</option><option>تحقيق</option><option>مقال رأي</option>
+          </select>
+        </div>
+        <div>
+          <label for="date">التاريخ</label>
+          <input type="text" id="date" placeholder="١ يناير ٢٠٢٧">
+        </div>
+      </div>
+      <label for="title">العنوان</label>
+      <input type="text" id="title" placeholder="عنوان الخبر">
+      <label for="dek">العنوان الفرعي (الدهك)</label>
+      <textarea id="dek" style="min-height:60px"></textarea>
+      <label for="body">النص الكامل (كل فقرة في سطر منفصل، سطر فارغ = فاصل)</label>
+      <textarea id="body" style="min-height:200px"></textarea>
+      <div class="row">
+        <div>
+          <label for="source">اسم المصدر / الصحفي</label>
+          <input type="text" id="source" placeholder="اليوم السابع">
+        </div>
+        <div>
+          <label for="credit">سطر الكريدت تحت الصورة</label>
+          <input type="text" id="credit" placeholder="صورة: اليوم السابع">
+        </div>
+      </div>
+      <label for="image">الصورة (بتتحول تلقائيًا 1200×675)</label>
+      <input type="file" id="image" accept="image/*">
+      <div class="hint">لو مفيش صورة، الخبر هيتنشر من غير صورة رئيسية.</div>
+      <div style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap">
+        <button class="gold" id="previewBtn">معاينة</button>
+        <button class="primary" id="queueBtn">أضف للنشر</button>
+        <button id="clearBtn">تفريغ الفورم</button>
+      </div>
+      <div class="msg" id="formMsg"></div>
+    </div>
+
+    <div class="card" id="previewCard" style="display:none">
+      <h2>المعاينة</h2>
+      <div id="preview"></div>
+    </div>
+
+    <div class="card">
+      <h2>في انتظار النشر</h2>
+      <ul class="list" id="queueList"></ul>
+      <p class="hint" id="queueHint">مفيش حاجة في الانتظار.</p>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px">
+        <button class="primary" id="flushBtn" disabled>نشر الآن</button>
+        <span class="hint" id="countdown"></span>
+      </div>
+      <div class="msg" id="pubMsg"></div>
+    </div>
+
+    <div class="card">
+      <h2>أخبار منشورة</h2>
+      <p class="hint">آخر ٢٥ خبر على الموقع. الحذف بيتجمع في نفس الدفعة.</p>
+      <ul class="list" id="pubList"></ul>
+    </div>
+  </div>
+</main>
+
+<script>
+(function(){
+  var OWNER='mahmoud-atef-yaseen', REPO='nabd-alshaab-alarabi', BRANCH='main';
+  var API='https://api.github.com/repos/'+OWNER+'/'+REPO;
+  var SECTIONS=['مصر','عاجل','سياسة','اقتصاد','تكنولوجيا واتصالات','رياضة','فن وثقافة','صحة','هي والجمال','تعليم','حوادث','محليات','الدقهلية','تحقيقات','حوارات','نبض الرأي','كاريكاتير'];
+  var QKEY='nabd_admin_queue_v1', DKEY='nabd_admin_deletes_v1', TKEY='nabd_admin_token', DEBOUNCE_MS=120000;
+
+  var $=function(id){return document.getElementById(id)};
+  var token=localStorage.getItem(TKEY)||'';
+  var queue=[], dels=[], timer=null, deadline=0, tick=null, published=[], flushTries=0, MAX_TRIES=2;
+
+  function msg(el,text,kind){ el.className='msg '+(kind||'info'); el.textContent=text; }
+  function clearMsg(el){ el.className='msg'; el.textContent=''; }
+
+  function gh(path,opts){
+    opts=opts||{};
+    var headers={'Authorization':'Bearer '+token,'Accept':'application/vnd.github+json'};
+    if(opts.body) headers['Content-Type']='application/json';
+    var url=API+path, method=opts.method||'GET';
+    if(method==='GET'){ url += (url.indexOf('?')>-1?'&':'?')+'t='+Date.now(); }
+    return fetch(url,{method:method,headers:headers,body:opts.body,cache:'no-store'}).then(function(r){
+      if(!r.ok) return r.text().then(function(t){throw new Error(r.status+' '+t.slice(0,180))});
+      return r.json();
+    });
+  }
+
+  function b64encodeUtf8(str){ return btoa(unescape(encodeURIComponent(str))); }
+  function b64decodeUtf8(b64){ return decodeURIComponent(escape(atob((b64||'').replace(/\s/g,'')))); }
+
+  /* ---------- login ---------- */
+  function tryLogin(t){
+    token=t;
+    return fetch(API,{headers:{'Authorization':'Bearer '+token,'Accept':'application/vnd.github+json'}})
+      .then(function(r){ if(!r.ok) throw new Error('التوكن مرفوض ('+r.status+')'); return r.json(); })
+      .then(function(repo){
+        return fetch(API+'/contents/content.json',{headers:{'Authorization':'Bearer '+token,'Accept':'application/vnd.github+json'}})
+          .then(function(r){ if(!r.ok) throw new Error('التوكن مش قادر يقرأ content.json ('+r.status+')'); return repo; });
+      })
+      .then(function(repo){
+        localStorage.setItem(TKEY,token);
+        $('loginCard').classList.add('hidden');
+        $('app').classList.remove('hidden');
+        $('logout').classList.remove('hidden');
+        $('who').textContent='@'+(repo.owner?repo.owner.login:'mahmoud-atef-yaseen');
+        loadPublished();
+      });
+  }
+
+  $('loginBtn').addEventListener('click',function(){
+    var t=$('tok').value.trim();
+    if(!t){ msg($('loginMsg'),'اكتب التوكن الأول','err'); return; }
+    clearMsg($('loginMsg'));
+    tryLogin(t).catch(function(e){ msg($('loginMsg'),e.message,'err'); });
+  });
+
+  $('logout').addEventListener('click',function(){
+    localStorage.removeItem(TKEY); token='';
+    location.reload();
+  });
+
+  /* ---------- queue ---------- */
+  function loadQueue(){
+    try{ queue=JSON.parse(localStorage.getItem(QKEY)||'[]'); }catch(e){ queue=[]; }
+    try{ dels=JSON.parse(localStorage.getItem(DKEY)||'[]'); }catch(e){ dels=[]; }
+    renderQueue();
+  }
+  function saveQueue(){ localStorage.setItem(QKEY,JSON.stringify(queue)); renderQueue(); }
+  function saveDels(){ localStorage.setItem(DKEY,JSON.stringify(dels)); renderQueue(); renderPublished(); }
+
+  function renderQueue(){
+    var ul=$('queueList'); ul.innerHTML='';
+    var nAdd=queue.length, nDel=dels.length;
+    if(!nAdd && !nDel){
+      $('queueHint').textContent='مفيش حاجة في الانتظار.';
+      $('flushBtn').disabled=true;
+      if(tick){ clearInterval(tick); tick=null; $('countdown').textContent=''; }
+      return;
+    }
+    $('queueHint').textContent=(nAdd? nAdd+' خبر للنشر':'')+(nAdd&&nDel?' + ':'')+(nDel? nDel+' خبر للحذف':'')+' — هيتعملوا في commit واحد عشان ميتعملش build لكل خبر.';
+    $('flushBtn').disabled=false;
+    queue.forEach(function(item,i){
+      var li=document.createElement('li');
+      var im=item.imageDataUrl? '<img src="'+item.imageDataUrl+'">':'';
+      li.innerHTML=im+'<span class="t">'+escapeHtml(item.story.title)+' — '+escapeHtml(item.story.section)+'</span>';
+      var b=document.createElement('button');
+      b.className='danger'; b.textContent='شيل';
+      b.onclick=function(){ queue.splice(i,1); saveQueue(); };
+      li.appendChild(b);
+      ul.appendChild(li);
+    });
+    dels.forEach(function(id){
+      var s=published.filter(function(x){return x.id===id})[0];
+      var li=document.createElement('li');
+      li.innerHTML='<span class="t">حذف: '+escapeHtml(s? s.title : id)+'</span>';
+      var b=document.createElement('button');
+      b.className='danger'; b.textContent='تراجع';
+      b.onclick=function(){ dels=dels.filter(function(x){return x!==id}); saveDels(); };
+      li.appendChild(b);
+      ul.appendChild(li);
+    });
+  }
+
+  function escapeHtml(s){ return String(s||'').replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]}); }
+
+  function scheduleFlush(){
+    if(timer) clearTimeout(timer);
+    deadline=Date.now()+DEBOUNCE_MS;
+    timer=setTimeout(function(){ flush(); },DEBOUNCE_MS);
+    if(tick) clearInterval(tick);
+    tick=setInterval(function(){
+      var left=Math.max(0,Math.round((deadline-Date.now())/1000));
+      $('countdown').textContent=left? 'النشر التلقائي بعد '+left+' ثانية':'';
+      if(!left){ clearInterval(tick); $('countdown').textContent=''; }
+    },1000);
+  }
+
+  /* ---------- image ---------- */
+  function readAndResize(file){
+    return new Promise(function(resolve,reject){
+      var fr=new FileReader();
+      fr.onload=function(){
+        var img=new Image();
+        img.onload=function(){
+          var W=1200,H=675, c=document.createElement('canvas'); c.width=W; c.height=H;
+          var ctx=c.getContext('2d');
+          var s=Math.max(W/img.width,H/img.height);
+          var w=img.width*s,h=img.height*s;
+          ctx.drawImage(img,(W-w)/2,(H-h)/2,w,h);
+          resolve(c.toDataURL('image/webp',0.88));
+        };
+        img.onerror=function(){ reject(new Error('الصورة مش مقروءة')); };
+        img.src=fr.result;
+      };
+      fr.onerror=function(){ reject(new Error('فشل قراءة الملف')); };
+      fr.readAsDataURL(file);
+    });
+  }
+
+  /* ---------- form ---------- */
+  function fillSections(){
+    var sel=$('section');
+    SECTIONS.forEach(function(s){ var o=document.createElement('option'); o.textContent=s; sel.appendChild(o); });
+    var d=new Date();
+    var months=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+    var ar=function(n){return String(n).replace(/[0-9]/g,function(x){return '٠١٢٣٤٥٦٧٨٩'[+x]})};
+    $('date').value=ar(d.getDate())+' '+months[d.getMonth()]+' '+ar(d.getFullYear());
+  }
+
+  function slugify(t){
+    var map={'ا':'a','أ':'a','إ':'a','آ':'a','ب':'b','ت':'t','ث':'th','ج':'j','ح':'h','خ':'kh','د':'d','ذ':'dh','ر':'r','ز':'z','س':'s','ش':'sh','ص':'s','ض':'d','ط':'t','ظ':'z','ع':'a','غ':'gh','ف':'f','ق':'q','ك':'k','ل':'l','م':'m','ن':'n','ه':'h','و':'w','ي':'y','ى':'a','ة':'a','ء':'','ئ':'y','ؤ':'w','ﻻ':'la'};
+    var s=String(t||'').trim();
+    var out='';
+    for(var i=0;i<s.length;i++){ var ch=s[i]; out += (map[ch]!==undefined? map[ch] : ch); }
+    out=out.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,60).replace(/-+$/,'');
+    return out || ('story-'+Date.now().toString(36));
+  }
+
+  var MONTHS=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+  function checkDate(v){
+    var m=String(v||'').trim().match(/^([٠-٩0-9]{1,2})\s+(\S+)\s+([٠-٩0-9]{4})$/);
+    if(!m) throw new Error('التاريخ لازم يكون بالشكل: ١ يناير ٢٠٢٧');
+    if(MONTHS.indexOf(m[2])<0) throw new Error('اسم الشهر مش مفهوم. استخدم: '+MONTHS.join(' / '));
+    var day=+m[1].replace(/[٠-٩]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'.indexOf(d)});
+    if(day<1||day>31) throw new Error('اليوم غلط في التاريخ');
+    return m[1]+' '+m[2]+' '+m[3];
+  }
+
+  function collect(){
+    var title=$('title').value.trim();
+    var body=$('body').value.split(/\n\s*\n/).map(function(p){return p.replace(/\n/g,' ').trim()}).filter(Boolean);
+    if(!title) throw new Error('العنوان مطلوب');
+    if(!body.length) throw new Error('النص مطلوب');
+    var date=checkDate($('date').value);
+    var id=slugify(title)+'-'+Date.now().toString(36).slice(-4);
+    var src=$('source').value.trim();
+    var hasImg=$('image').files && $('image').files[0];
+    var story={
+      id:id, section:$('section').value, type:$('type').value, title:title,
+      dek:$('dek').value.trim(), date:date,
+      byline:'هيئة تحرير نبض الشعب • '+date,
+      sources: src? [src]:[], image: hasImg? (id+'.webp') : '',
+      body:body, needs_source:false, credit:$('credit').value.trim()|| (src? 'صورة: '+src : 'صورة توضيحية')
+    };
+    return story;
+  }
+
+  $('previewBtn').addEventListener('click',function(){
+    try{
+      var st=collect();
+      var imgEl=$('image').files[0];
+      var go=function(url){
+        $('previewCard').style.display='block';
+        $('preview').innerHTML=
+          (url?'<img src="'+url+'">':'')+
+          '<div class="cap">'+escapeHtml(st.credit)+'</div>'+
+          '<h3>'+escapeHtml(st.title)+'</h3>'+
+          (st.dek?'<p class="dek">'+escapeHtml(st.dek)+'</p>':'')+
+          '<div class="body">'+st.body.map(escapeHtml).join('\n\n')+'</div>';
+        clearMsg($('formMsg'));
+      };
+      if(imgEl) readAndResize(imgEl).then(go).catch(function(e){ msg($('formMsg'),e.message,'err'); });
+      else go(null);
+    }catch(e){ msg($('formMsg'),e.message,'err'); }
+  });
+
+  $('queueBtn').addEventListener('click',function(){
+    var st;
+    try{ st=collect(); }catch(e){ msg($('formMsg'),e.message,'err'); return; }
+    var f=$('image').files[0];
+    var add=function(dataUrl){
+      queue.push({story:st, imageDataUrl:dataUrl||null});
+      saveQueue(); scheduleFlush();
+      msg($('formMsg'),'الخبر اتضاف للانتظار. هيتنشر مع الدفعة ('+queue.length+' في الانتظار).','ok');
+      $('previewCard').style.display='none';
+    };
+    if(f) readAndResize(f).then(add).catch(function(e){ msg($('formMsg'),e.message,'err'); });
+    else add(null);
+  });
+
+  $('clearBtn').addEventListener('click',function(){
+    ['title','dek','body','source','credit'].forEach(function(id){ $(id).value=''; });
+    $('image').value=''; clearMsg($('formMsg')); $('previewCard').style.display='none';
+  });
+
+  $('flushBtn').addEventListener('click',function(){ flush(); });
+
+  /* ---------- homepage carousel (index.html) ---------- */
+  var HOME_ANCHOR = 'aria-label="التنقل بين أخبار الشاشة">';
+  var DOT_PREFIX = '<button type="button" aria-label="عرض خبر الشاشة: ';
+  var DOT_CLASS = ' class="h-2.5 min-h-0 rounded-full transition-all w-2.5 bg-[var(--border)] hover:bg-[var(--dim)]"></button>';
+  var MAX_DOTS = 8;
+
+  function dotFor(title){
+    return DOT_PREFIX + escapeHtml(title).replace(/'/g,'&#39;') + '"' + DOT_CLASS;
+  }
+  function countDots(html){ return html.split(DOT_PREFIX).length - 1; }
+  function addDot(html, title){
+    if(html.indexOf(HOME_ANCHOR) < 0) return html;
+    if(html.indexOf(DOT_PREFIX + escapeHtml(title).replace(/'/g,'&#39;') + '"') > -1) return html;
+    return html.replace(HOME_ANCHOR, HOME_ANCHOR + dotFor(title));
+  }
+  function stripDot(html, title){
+    var d = dotFor(title);
+    return html.split(d).join('');
+  }
+  function capDots(html, max){
+    while(countDots(html) > max){
+      var last = html.lastIndexOf(DOT_PREFIX);
+      if(last < 0) break;
+      var end = html.indexOf('</button>', last);
+      if(end < 0) break;
+      html = html.slice(0, last) + html.slice(end + 9);
+    }
+    return html;
+  }
+
+  /* ---------- publish ---------- */
+  function flush(){
+    if(!queue.length && !dels.length) return;
+    if(timer){ clearTimeout(timer); timer=null; }
+    $('flushBtn').disabled=true;
+    msg($('pubMsg'),'جاري النشر…','info');
+
+    gh('/git/ref/heads/'+BRANCH)
+      .then(function(ref){
+        var parentSha=ref.object.sha;
+        return gh('/git/commits/'+parentSha).then(function(c){ return {parentSha:parentSha, baseTree:c.tree.sha}; });
+      })
+      .then(function(ctx){
+        return Promise.all([
+          gh('/contents/content.json?ref='+BRANCH),
+          gh('/contents/index.html?ref='+BRANCH)
+        ]).then(function(res){
+          var contentRes = res[0], homeRes = res[1];
+          var data=JSON.parse(b64decodeUtf8(contentRes.content));
+          var home=b64decodeUtf8(homeRes.content);
+          var tree=[];
+          var chain=Promise.resolve();
+          queue.forEach(function(item){
+            chain=chain.then(function(){
+              if(!item.imageDataUrl) return;
+              var b64=item.imageDataUrl.split(',')[1];
+              return gh('/git/blobs',{method:'POST',body:JSON.stringify({content:b64,encoding:'base64'})})
+                .then(function(blob){ tree.push({path:item.story.image,mode:'100644',type:'blob',sha:blob.sha}); });
+            });
+          });
+          return chain.then(function(){
+            var removedTitles = data.stories.filter(function(s){ return dels.indexOf(s.id)>=0; }).map(function(s){ return s.title; });
+            removedTitles.forEach(function(t){ home = stripDot(home, t); });
+            if(dels.length) data.stories=data.stories.filter(function(s){ return dels.indexOf(s.id)<0; });
+            queue.forEach(function(item){
+              data.stories.unshift(item.story);
+              home = addDot(home, item.story.title);
+            });
+            home = capDots(home, MAX_DOTS);
+            var text=JSON.stringify(data,null,1);
+            return Promise.all([
+              gh('/git/blobs',{method:'POST',body:JSON.stringify({content:b64encodeUtf8(text),encoding:'base64'})}),
+              gh('/git/blobs',{method:'POST',body:JSON.stringify({content:b64encodeUtf8(home),encoding:'base64'})})
+            ]);
+          }).then(function(blobs){
+            tree.push({path:'content.json',mode:'100644',type:'blob',sha:blobs[0].sha});
+            tree.push({path:'index.html',mode:'100644',type:'blob',sha:blobs[1].sha});
+            return gh('/git/trees',{method:'POST',body:JSON.stringify({base_tree:ctx.baseTree,tree:tree})});
+          }).then(function(newTree){
+            var n=queue.length, d=dels.length;
+            var m=(n? 'نشر '+n+' خبر':'')+((n&&d)?' و':'')+(d? 'حذف '+d+' خبر':'');
+            return gh('/git/commits',{method:'POST',body:JSON.stringify({
+              message:m+' من لوحة التحرير', tree:newTree.sha, parents:[ctx.parentSha]
+            })});
+          }).then(function(commit){
+            return gh('/git/refs/heads/'+BRANCH,{method:'PATCH',body:JSON.stringify({sha:commit.sha})})
+              .then(function(){ return commit; });
+          });
+        });
+      })
+      .then(function(commit){
+        flushTries=0;
+        var n=queue.length, d=dels.length;
+        queue=[]; dels=[];
+        localStorage.setItem(QKEY,'[]'); localStorage.setItem(DKEY,'[]');
+        renderQueue();
+        var parts=[]; if(n) parts.push('نشر '+n+' خبر'); if(d) parts.push('حذف '+d+' خبر');
+        msg($('pubMsg'),(parts.join(' و ')||'تم')+' في commit واحد: '+commit.sha.slice(0,7)+' — الصفحة بتتحدث خلال دقيقة تقريبًا.','ok');
+        if(tick){clearInterval(tick); tick=null; $('countdown').textContent='';}
+        setTimeout(loadPublished,1500);
+      })
+      .catch(function(e){
+        var msgText=String(e && e.message || e || '');
+        if(/fast forward/i.test(msgText) && flushTries<MAX_TRIES){
+          flushTries++;
+          msg($('pubMsg'),'الفرع اتغير في نفس اللحظة — بيعيد المحاولة ('+flushTries+'/'+MAX_TRIES+')…','info');
+          setTimeout(function(){ flush(); },2000);
+          return;
+        }
+        flushTries=0;
+        msg($('pubMsg'),'فشل النشر: '+msgText+(/fast forward/i.test(msgText)?' — جرّب تنشر تاني بعد شوية.':''),'err');
+        $('flushBtn').disabled=false;
+      });
+  }
+
+  /* ---------- published list ---------- */
+  function loadPublished(){
+    gh('/contents/content.json?ref='+BRANCH).then(function(res){
+      var data=JSON.parse(b64decodeUtf8(res.content));
+      published=data.stories.slice(0,25);
+      renderPublished();
+    }).catch(function(e){ msg($('pubMsg'),'مش قادر أقرأ الأخبار: '+e.message,'err'); });
+  }
+
+  function renderPublished(){
+    var ul=$('pubList'); if(!ul) return;
+    ul.innerHTML='';
+    published.forEach(function(s){
+      var marked=dels.indexOf(s.id)>=0;
+      var li=document.createElement('li');
+      if(marked) li.className='pending';
+      li.innerHTML='<span class="t">'+escapeHtml(s.title)+' <span class="pill">'+escapeHtml(s.section)+'</span></span>';
+      var b=document.createElement('button');
+      b.className='danger';
+      b.textContent=marked? 'تراجع':'حذف';
+      b.onclick=function(){
+        if(marked){ dels=dels.filter(function(x){return x!==s.id}); saveDels(); return; }
+        if(dels.indexOf(s.id)<0){ dels.push(s.id); saveDels(); scheduleFlush(); }
+      };
+      li.appendChild(b);
+      ul.appendChild(li);
+    });
+  }
+
+  function deleteStory(id){
+    if(dels.indexOf(id)<0){ dels.push(id); saveDels(); scheduleFlush(); }
+  }
+
+  /* ---------- boot ---------- */
+  fillSections();
+  loadQueue();
+  if(token){
+    tryLogin(token).catch(function(){ localStorage.removeItem(TKEY); token=''; });
+  }
+})();
+</script>
+</body>
+</html>
