@@ -175,6 +175,7 @@
       })
       .then(function(repo){
         localStorage.setItem(TKEY,token);
+        try{ localStorage.setItem('nabd_admin_ok','1'); }catch(e){}
         $('loginCard').classList.add('hidden');
         $('app').classList.remove('hidden');
         $('logout').classList.remove('hidden');
@@ -191,7 +192,7 @@
   });
 
   $('logout').addEventListener('click',function(){
-    localStorage.removeItem(TKEY); token='';
+    localStorage.removeItem(TKEY); try{ localStorage.removeItem('nabd_admin_ok'); }catch(e){} token='';
     location.reload();
   });
 
@@ -500,7 +501,7 @@
   fillSections();
   loadQueue();
   if(token){
-    tryLogin(token).catch(function(){ localStorage.removeItem(TKEY); token=''; });
+    tryLogin(token).catch(function(){ localStorage.removeItem(TKEY); try{ localStorage.removeItem('nabd_admin_ok'); }catch(e){} token=''; });
   }
 })();
 </script>
