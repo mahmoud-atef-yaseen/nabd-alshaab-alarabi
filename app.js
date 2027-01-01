@@ -518,9 +518,8 @@
     if (!slot) return;
     var ok = false;
     try { ok = localStorage.getItem('nabd_admin_ok') === '1'; } catch (e) {}
-    if (!ok) { slot.textContent = ''; slot.className = 'col-span-full'; return; }
-    slot.className = 'col-span-full mt-2 border-t border-white/10 pt-4 text-center';
-    slot.innerHTML = '<a href="./admin.html" rel="nofollow" class="inline-block rounded-full border border-white/30 px-4 py-1.5 text-sm text-white/80 hover:bg-white/10">لوحة التحكم</a>';
+    if (!ok) { slot.innerHTML = ''; return; }
+    slot.innerHTML = '<a href="./admin.html" rel="nofollow" class="rounded-full border border-white/40 bg-white/10 px-3 py-1 font-semibold text-white hover:bg-white/20">لوحة التحكم</a>';
   }
 
   function start(){
